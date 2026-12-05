@@ -18,7 +18,10 @@ Three models are ensembled by **average rank**:
 - **B — log-normal P-breakout**: `1 − Φ((ln(need+1) − muLogGain) / σ)`, with σ by nonzero-day bucket (0.92 for ≤ 3 nonzero days, 0.7109 for ≤ 9, 0.4102 otherwise). Φ uses a hand-rolled erf (Abramowitz–Stegun 7.1.26).
 - **C — logistic breakout probability** on the same standardized features.
 
-Games are ranked by `(rankByP + rankByPLog) / 2` ascending, ties broken by game id ascending; the top 6 are output. The program is pure Node 22 with no dependencies, no network, and fully deterministic.
+Games are ranked by `(rankByP + rankByPLog) / 2` ascending; equal average
+ranks keep snapshot order (stable sort — average-rank ties are common, e.g.
+ranks (2,4) vs (4,2), and this is the tie behaviour the fitted model was
+validated with). The top 6 are output. The program is pure Node 22 with no dependencies, no network, and fully deterministic.
 
 ## How to run
 

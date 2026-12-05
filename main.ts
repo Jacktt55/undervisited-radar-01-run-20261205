@@ -186,10 +186,13 @@ function scoreGame(g: Game): ScoredGame {
   void _predGain;
 
   // Model B: log-normal P-breakout, sigma by nonzero-day bucket.
+  // muLogGain predicts log(30-day gain + 1), so the breakout threshold
+  // is the FULL remaining gap to 100k visits (not the per-day rate:
+  // the /30 rate is only used inside the log_need_ratio feature).
   const sigma =
     nnz <= 3 ? SIGMA_NEW : nnz <= 9 ? SIGMA_MID : SIGMA_STEADY;
-  const need = (100000 - g.visits) / 30;
-  const p = 1 - phi((Math.log(need + 1) - muLogGain) / sigma);
+  const needFull = 100000 - g.visits;
+  const p = 1 - phi((Math.log(needFull + 1) - muLogGain) / sigma);
 
   // Model C: logistic breakout probability.
   let z = LOGISTIC_B;
@@ -207,24 +210,23 @@ function rankGames(games: Game[]): string[] {
 
   const scored = eligible.map(scoreGame);
 
-  // 0-based rank positions, descending by score, ties by id ascending.
-  const byP = [...scored].sort(
-    (a, b) => b.p - a.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  );
-  const byPLog = [...scored].sort(
-    (a, b) =>
-      b.pLog - a.pLog || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  );
+  // 0-based rank positions, descending by score. Sorts are stable, so
+  // equal scores keep snapshot order (this matches the validated
+  // reference implementation: average-rank ties are common, e.g.
+  // (2,4) vs (4,2), and snapshot order is what the fitted model
+  // was validated with).
+  const byP = [...scored].sort((a, b) => b.p - a.p);
+  const byPLog = [...scored].sort((a, b) => b.pLog - a.pLog);
   const rankByP = new Map<string, number>();
   const rankByPLog = new Map<string, number>();
   byP.forEach((s, i) => rankByP.set(s.id, i));
   byPLog.forEach((s, i) => rankByPLog.set(s.id, i));
 
-  // Ensemble: average rank, ties by id ascending.
+  // Ensemble: average rank, stable sort keeps snapshot order on ties.
   const ranked = [...scored].sort((a, b) => {
     const ra = (rankByP.get(a.id)! + rankByPLog.get(a.id)!) / 2;
     const rb = (rankByP.get(b.id)! + rankByPLog.get(b.id)!) / 2;
-    return ra - rb || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    return ra - rb;
   });
 
   return ranked.slice(0, TOP_K).map((s) => s.id);
