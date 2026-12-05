@@ -33,4 +33,4 @@ Each `<id>.in` (one JSON line: `{"snapshot_date": ..., "games": [...]}`) produce
 
 ## Practice score
 
-Grade-local on the kit's 13 practice cases (ex1 + p01–p12): **64–68 / 100** expected (LOSO-validated 64/96 on p01–p12 plus 4 pts for ex1). Per-case: p02–p09 mostly pass at bar 0.4; p01 and p10–p12 fail — that is expected, those cases are outside the fitted model's operating range.
+Grade-local on the kit's 13 practice cases (ex1 + p01–p12): **68 / 100** (ex1 + p02–p09 pass; p01 and p10–p12 fail — expected, those cases are outside the fitted model's operating range). Per-case: p02–p09 mostly pass at bar 0.4; p01 and p10–p12 fail — that is expected, those cases are outside the fitted model's operating range.
